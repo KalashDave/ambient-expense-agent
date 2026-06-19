@@ -4,6 +4,23 @@ This project implements an event-driven **Ambient Expense Approval Agent** built
 
 This project was built following the guidelines and instructions provided in **Day 4 of the 5-Day Agents Course**: [5-Day Agents Course Guide](https://www.kaggle.com/learn-guide/5-day-agents).
 
+## 💡 What the Project is About
+
+This project focuses on automating corporate expense report auditing and approvals by building a stateful AI agent on top of a graph-based workflow. It demonstrates how to orchestrate a combination of deterministic code rules, LLM-based risk evaluations, data protection screens, and human oversight.
+
+### What It Does
+- **Event-Driven Ambient Processing**: The agent runs continuously in the background, listening for incoming expense events (such as Pub/Sub push messages).
+- **Fast-Path Auto-Approvals**: Deterministically auto-approves all low-value expenses (under $100) instantly without calling any LLMs, saving execution costs and time.
+- **Security Vetting & Redaction**: Before sending any description data to the LLM, the workflow runs a regex security screen to redact sensitive PII (Social Security Numbers and Credit Card numbers) in-place and blocks prompt injection attacks.
+- **LLM Risk Assessment**: For clean high-value expenses ($100 or more), the workflow calls the `gemini-3.1-flash-lite` model to produce structured risk scores, risk factors, and summary notes.
+- **Human-in-the-Loop Gate**: Pauses workflow execution for manual approval or rejection (automatically rejecting flagged security threats and PII violations, and approving low-risk runs).
+
+### Why It Does It
+- **API Cost Optimization**: Standardizing auto-approvals for low-risk, low-value items avoids unnecessary calls to heavy LLMs, minimizing developer costs.
+- **Data Privacy & Compliance**: Sensitive PII (SSNs/Credit Cards) should never be logged or exposed to third-party LLMs. Vetting and redacting data in the graph ensures enterprise data security compliance.
+- **Adversarial Input Protection**: Restricting descriptions from containing prompt injection instructions prevents malicious attempts to bypass threshold rules or force auto-approvals.
+- **Balanced Automation**: The hybrid graph architecture achieves the speed of automated processing while retaining human review for critical or high-risk financial decisions.
+
 ---
 
 ## 🏗️ Architecture & Workflow
